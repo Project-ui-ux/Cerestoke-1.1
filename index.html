@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CerebroTeens - Serious Game Edukasi Stroke Remaja</title>
+  <meta name="description"
+    content="Game Seru Belajar Stroke untuk Remaja SMA: Teka-Teki Silang (TTS) dan Cari Kata (Word Search) dengan 4 Level Menantang.">
+
+  <!-- Modern Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- AOS (Animate On Scroll) Library -->
+  <link rel="stylesheet" href="assets/aos/aos.css">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css?v=2.4">
+</head>
+
+<body class="view-is-login">
+  <!-- Ambient background glow lights -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- AUDIO BACKGROUND MUSIC (BGM) -->
+  <audio id="bgm-music" loop preload="auto">
+    <source src="assets/audio/Envici November - Original Instrument.mp3" type="audio/mpeg">
+    <source src="assets/audio/backsound.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- TOMBOL FLOATING MUSIK BGM (SELALU DAPAT DIAKSES DI SEMUA LAYAR) -->
+  <button type="button" class="floating-music-btn" id="btn-floating-music" onclick="toggleBGM()"
+    title="Nyalakan / Matikan Musik Latar" aria-label="Musik Latar">
+    <span class="music-note-icon" id="floating-music-icon">🎵</span>
+    <span class="music-wave-bars" id="floating-music-bars">
+      <span class="bar bar-1"></span>
+      <span class="bar bar-2"></span>
+      <span class="bar bar-3"></span>
+    </span>
+    <span class="music-btn-text" id="floating-music-text">Musik</span>
+  </button>
+
+  <!-- TOMBOL TOGGLE BUKA/TUTUP SIDEBAR (KHUSUS LAPTOP/PC) -->
+  <button type="button" class="sidebar-toggle-btn hidden" id="btn-toggle-sidebar" onclick="toggleSidebar()"
+    title="Buka Sidebar Navigasi" aria-label="Buka Sidebar">
+    <span class="toggle-icon">☰</span>
+  </button>
+
+  <!-- SIDEBAR VERTIKAL BISA BUKA/TUTUP (KHUSUS LAPTOP/PC) -->
+  <aside class="app-sidebar hidden" id="main-sidebar">
+    <div class="sidebar-header">
+      <div class="logo-area" onclick="showPortalChoice()" style="cursor: pointer;" title="Kembali ke Menu Utama">
+        <div class="logo-icon">🧠</div>
+        <div class="logo-text">
+          <h1>CerebroTeens</h1>
+          <p>Edukasi & Cegah Stroke</p>
+        </div>
+      </div>
+      <button type="button" class="btn-sidebar-close" onclick="toggleSidebar()" title="Tutup Sidebar"
+        aria-label="Tutup Sidebar">✕</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">NAVIGASI UTAMA</div>
+      <button type="button" class="sidebar-nav-btn active" id="pill-btn-portal" onclick="showPortalChoice()"
+        title="Menu Utama Portal">
+        <span class="nav-icon">🏛️</span>
+        <span class="nav-label">Menu Utama</span>
+      </button>
+      <button type="button" class="sidebar-nav-btn" id="pill-btn-game" onclick="enterGameTTS()"
+        title="Game TTS & Cari Kata">
+        <span class="nav-icon">🎮</span>
+        <span class="nav-label">Game TTS & Kata</span>
+      </button>
+      <button type="button" class="sidebar-nav-btn" id="pill-btn-siaga" onclick="enterSiagaStroke()"
+        title="Platform Siaga Stroke">
+        <span class="nav-icon">🩺</span>
+        <span class="nav-label">Siaga Stroke</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user-card" id="user-status-pill">
+        <span class="db-status offline" id="db-status-dot" title="Status Google Sheets"></span>
+        <div class="user-info">
+          <span class="user-role">Partisipan</span>
+          <strong id="nav-user-name">Tamu</strong>
+        </div>
+      </div>
+      <div class="sidebar-actions">
+        <button class="btn-sidebar-action" id="btn-music-toggle" onclick="toggleBGM()" title="Putar / Jeda Musik Latar"
+          aria-label="Musik Latar">
+          <span id="sidebar-music-icon">🎵</span>
+          <span class="action-label" id="sidebar-music-label">Musik</span>
+        </button>
+        <button class="btn-sidebar-action" id="btn-theme-toggle" title="Ubah Mode Siang / Malam" aria-label="Ubah Tema">
+          <span class="theme-icon">🌙</span>
+          <span class="action-label">Tema</span>
+        </button>
+        <button class="btn-sidebar-action btn-logout-action" id="btn-logout" title="Keluar Akun">
+          <span>🚪</span>
+          <span class="action-label">Keluar</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- FLOATING PILL NAVBAR DIBAWAH (KHUSUS MOBILE) -->
+  <nav class="mobile-floating-pill hidden" id="mobile-navbar">
+    <button type="button" class="mobile-pill-btn active" id="m-btn-portal" onclick="showPortalChoice()"
+      title="Menu Utama">
+      <span>🏛️</span>
+      <span class="m-label">Menu</span>
+    </button>
+    <button type="button" class="mobile-pill-btn" id="m-btn-game" onclick="enterGameTTS()" title="Game TTS">
+      <span>🎮</span>
+      <span class="m-label">Game</span>
+    </button>
+    <button type="button" class="mobile-pill-btn" id="m-btn-siaga" onclick="enterSiagaStroke()" title="Siaga Stroke">
+      <span>🩺</span>
+      <span class="m-label">Siaga</span>
+    </button>
+    <button type="button" class="mobile-pill-btn" id="m-btn-music" onclick="toggleBGM()" title="Musik Latar">
+      <span id="m-music-icon">🎵</span>
+      <span class="m-label">Musik</span>
+    </button>
+    <button type="button" class="mobile-pill-btn" id="m-btn-theme" onclick="toggleTheme()" title="Ubah Tema">
+      <span id="m-theme-icon">🌙</span>
+      <span class="m-label">Tema</span>
+    </button>
+    <button type="button" class="mobile-pill-btn m-logout-btn" id="m-btn-logout" onclick="triggerLogout()"
+      title="Keluar Akun">
+      <span>🚪</span>
+      <span class="m-label">Keluar</span>
+    </button>
+  </nav>
+
+  <div id="app">
+    <!-- VIEWS CONTAINER -->
+    <main class="view-container">
+
+      <!-- ========================================================
+           SCREEN 1: DAFTAR / MASUK IDENTITAS SISWA (TWO COLUMN)
+           ======================================================== -->
+      <section id="view-login" class="view-screen active">
+        <div class="login-container-2col">
+          <!-- KOLOM KIRI: LOGO & NAMA APLIKASI -->
+          <div class="login-intro-side" data-aos="fade-right" data-aos-duration="700">
+            <div class="login-brand-hero">
+              <div class="login-logo-big">🧠</div>
+              <h1 class="login-brand-title">CerebroTeens</h1>
+              <p class="login-brand-desc">Serious Game & Edukasi Pencegahan Stroke Remaja</p>
+            </div>
+          </div>
+
+          <!-- KOLOM KANAN: FORM DAFTAR & MASUK -->
+          <div class="login-form-side" data-aos="fade-left" data-aos-duration="700">
+            <div class="login-form-box">
+              <!-- AUTH TABS NAV -->
+              <div class="auth-tabs-nav">
+                <button type="button" class="auth-tab-btn active" id="tab-btn-register" data-target="panel-register">
+                  <span>📝</span> Daftar Baru
+                </button>
+                <button type="button" class="auth-tab-btn" id="tab-btn-login" data-target="panel-login">
+                  <span>🔑</span> Masuk Kembali
+                </button>
+              </div>
+
+              <!-- FORM PENDAFTARAN (DAFTAR BARU) -->
+              <div class="auth-form-panel active" id="panel-register">
+                <form id="register-form">
+                  <div class="form-group">
+                    <label for="reg-nama">Nama Pengguna</label>
+                    <input type="text" id="reg-nama" placeholder="Contoh: Budi Santoso" required autocomplete="name">
+                  </div>
+
+                  <div class="form-group">
+                    <label for="reg-password">Kata Sandi</label>
+                    <input type="password" id="reg-password" placeholder="Masukkan kata sandi" required
+                      autocomplete="new-password">
+                  </div>
+
+                  <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                      <label for="reg-usia">Usia Remaja (Tahun)</label>
+                      <input type="number" id="reg-usia" min="11" max="19" placeholder="11 - 19" required>
+                    </div>
+                    <div>
+                      <label for="reg-gender">Jenis Kelamin</label>
+                      <select id="reg-gender" required>
+                        <option value="">Pilih</option>
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="reg-sekolah">Asal Sekolah & Kelas</label>
+                    <input type="text" id="reg-sekolah" placeholder="Contoh: SMAN 1 Jakarta / XI MIPA 2" required>
+                  </div>
+
+                  <button type="submit" class="btn-primary" id="btn-submit-register">
+                    <span>Daftar & Dapatkan ID Peserta</span>
+                    <span>➔</span>
+                  </button>
+                </form>
+              </div>
+
+              <!-- FORM LOGIN (MASUK KEMBALI) -->
+              <div class="auth-form-panel" id="panel-login">
+                <form id="login-form">
+                  <div class="form-group">
+                    <label for="login-nama">Nama Pengguna atau ID Peserta</label>
+                    <input type="text" id="login-nama" placeholder="Ketik nama Pengguna atau ID (contoh: R-1001)"
+                      required autocomplete="username">
+                  </div>
+
+                  <div class="form-group">
+                    <label for="login-password">Kata Sandi</label>
+                    <input type="password" id="login-password" placeholder="Masukkan kata sandi" required
+                      autocomplete="current-password">
+                  </div>
+
+                  <button type="submit" class="btn-primary" id="btn-submit-login">
+                    <span>Masuk & Buka Menu Pilihan</span>
+                    <span>➔</span>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           SCREEN 2: PILIHAN UTAMA SETELAH LOGIN (PORTAL TWO COLUMN)
+           ======================================================== -->
+      <section id="view-portal-choice" class="view-screen">
+        <div style="text-align: center; max-width: 800px; margin: 0 auto 30px;" data-aos="fade-down"
+          data-aos-duration="600">
+          <span class="badge" id="portal-welcome-badge">Hai Teman-teman! 👋</span>
+          <h2 style="font-size: 2.2rem; font-weight: 800; margin: 10px 0 12px; color: var(--text-main);">Pilih Menu
+            Akses Kamu</h2>
+          <p style="color: #94a3b8; font-size: 1.05rem; line-height: 1.6;">
+            Kamu telah berhasil masuk. Silakan pilih apakah ingin bermain <strong>Game TTS & Cari Kata</strong> atau
+            membuka <strong>Platform Siaga Stroke</strong>:
+          </p>
+        </div>
+
+        <!-- TWO COLUMN PORTAL CHOICES -->
+        <div class="portal-grid-two-column">
+          <!-- KOLOM 1: GAME TTS & CARI KATA (CEREBROTEENS) -->
+          <div class="game-card" data-aos="zoom-in-up" data-aos-delay="100"
+            style="border: 2px solid var(--border-color); border-top: 5px solid #6366f1; padding: 36px 28px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.25s; cursor: pointer; box-shadow: var(--shadow-md); border-radius: 20px;"
+            onclick="enterGameTTS()">
+            <div>
+              <div class="game-card-icon"
+                style="background: rgba(99, 102, 241, 0.15); color: #6366f1; font-size: 2.8rem; width: 78px; height: 78px; margin: 0 auto 18px; border-radius: 20px; display: flex; align-items: center; justify-content: center;">
+                🎮</div>
+              <h3 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 10px;">Game TTS & Cari Kata</h3>
+              <p style="font-size: 0.95rem; color: #94a3b8; line-height: 1.6; margin-bottom: 22px;">
+                Mainkan Teka-Teki Silang (TTS) dan Cari Kata (Word Search) dengan 4 Level Menantang, pengatur waktu,
+                fakta menarik, serta kumpulkan poin terbaikmu!
+              </p>
+              <div class="level-pills-row" style="justify-content: center; margin-bottom: 28px;">
+                <span class="level-badge">✏️ 4 Level TTS</span>
+                <span class="level-badge">🔍 4 Level Cari Kata</span>
+                <span class="level-badge">🏆 Papan Skor</span>
+              </div>
+            </div>
+            <button type="button" class="btn-primary"
+              style="background: linear-gradient(135deg, #6366f1, #4f46e5); justify-content: center; width: 100%; font-size: 1.05rem; padding: 15px; border-radius: 12px;">
+              <span>Mulai Main Game TTS</span>
+              <span>➔</span>
+            </button>
+          </div>
+
+          <!-- KOLOM 2: PLATFORM SIAGA STROKE -->
+          <div class="game-card" data-aos="zoom-in-up" data-aos-delay="200"
+            style="border: 2px solid var(--border-color); border-top: 5px solid #0d9488; padding: 36px 28px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.25s; cursor: pointer; box-shadow: var(--shadow-md); border-radius: 20px;"
+            onclick="enterSiagaStroke()">
+            <div>
+              <div class="game-card-icon"
+                style="background: rgba(13, 148, 136, 0.15); color: #0d9488; font-size: 2.8rem; width: 78px; height: 78px; margin: 0 auto 18px; border-radius: 20px; display: flex; align-items: center; justify-content: center;">
+                🩺</div>
+              <h3 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 10px;">Platform Siaga Stroke</h3>
+              <p style="font-size: 0.95rem; color: #94a3b8; line-height: 1.6; margin-bottom: 22px;">
+                Akses platform presisi klinis lengkap: Skrining 10 faktor risiko, komik edukasi bergambar, video medis
+                dokter spesialis saraf, dan panduan caregiver.
+              </p>
+              <div class="level-pills-row" style="justify-content: center; margin-bottom: 28px;">
+                <span class="level-badge">🩺 Skrining 10 Risiko</span>
+                <span class="level-badge">📖 Komik & Video</span>
+                <span class="level-badge">🤝 Caregiver Hub</span>
+              </div>
+            </div>
+            <button type="button" class="btn-primary"
+              style="background: linear-gradient(135deg, #0d9488, #0f766e); justify-content: center; width: 100%; font-size: 1.05rem; padding: 15px; border-radius: 12px;">
+              <span>Buka Siaga Stroke</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           SCREEN 3: DASHBOARD UTAMA (PILIHAN GAME)
+           ======================================================== -->
+      <section id="view-dashboard" class="view-screen">
+        <div class="hero-banner" data-aos="fade-down" data-aos-duration="600">
+          <div class="hero-content">
+            <h2>Zona Seru Belajar Stroke untuk Remaja</h2>
+            <p>Uji wawasan, kecepatan refleks penyelamatan, dan daya ingatmu melalui berbagai permainan edukasi stroke
+              interaktif berskor!</p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-pill" data-aos="zoom-in" data-aos-delay="150">
+              <div class="num" id="stat-tts-done">0/4</div>
+              <div class="label">TTS Selesai</div>
+            </div>
+            <div class="stat-pill" data-aos="zoom-in" data-aos-delay="250">
+              <div class="num" id="stat-ws-done">0/4</div>
+              <div class="label">Cari Kata Selesai</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="games-selection-grid">
+          <!-- Game 1: Teka-Teki Silang -->
+          <div class="game-card" data-aos="fade-up" data-aos-delay="50">
+            <div class="game-card-icon icon-tts">✏️</div>
+            <h3>Teka-Teki Silang (TTS)</h3>
+            <p>Uji wawasan dan pengetahuanmu seputar kesehatan otak dengan teka-teki silang mendatar & menurun yang
+              seru!</p>
+            <div class="level-pills-row">
+              <span class="level-badge">4 Level</span>
+              <span class="level-badge">Fakta Menarik</span>
+              <span class="level-badge">Kumpulkan Poin</span>
+            </div>
+            <button class="btn-primary" id="btn-play-tts">
+              <span>Mulai Main TTS</span>
+              <span>🎮</span>
+            </button>
+          </div>
+
+          <!-- Game 2: Cari Kata -->
+          <div class="game-card" data-aos="fade-up" data-aos-delay="100">
+            <div class="game-card-icon icon-find">🔍</div>
+            <h3>Cari Kata (Word Search)</h3>
+            <p>Temukan kata-kata kunci tentang gaya hidup sehat dan cara tanggap stroke yang tersembunyi di kotak huruf
+              acak!</p>
+            <div class="level-pills-row">
+              <span class="level-badge">4 Level</span>
+              <span class="level-badge">Tantangan Kata</span>
+              <span class="level-badge">Hitungan Waktu</span>
+            </div>
+            <button class="btn-primary" id="btn-play-wordsearch">
+              <span>Mulai Cari Kata</span>
+              <span>🎮</span>
+            </button>
+          </div>
+
+          <!-- Game 3: Kuis Mitos vs Fakta -->
+          <div class="game-card" data-aos="fade-up" data-aos-delay="150" style="border-top: 3px solid #f59e0b;">
+            <div class="game-card-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">💡</div>
+            <h3>Kuis Mitos vs Fakta</h3>
+            <p>Tebak fakta dan mitos seputar stroke: benarkah tusuk jarum di jari bisa menolong? Uji wawasan medismu di
+              sini!</p>
+            <div class="level-pills-row">
+              <span class="level-badge">Kartu Interaktif</span>
+              <span class="level-badge">Wawasan Medis</span>
+              <span class="level-badge">Poin Benar/Salah</span>
+            </div>
+            <button class="btn-primary" id="btn-play-mitos"
+              style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+              <span>Main Mitos vs Fakta</span>
+              <span>💡</span>
+            </button>
+          </div>
+
+
+          <!-- Game 4: Kuis Pengetahuan Stroke 20 Soal (SKT) -->
+          <div class="game-card" data-aos="fade-up" data-aos-delay="200" style="border-top: 3px solid #10b981;">
+            <div class="game-card-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">📝</div>
+            <h3>Kuis Pemahaman Stroke</h3>
+            <p>Jawab 20 pertanyaan terstandar Stroke Knowledge Test (SKT) untuk menguji seberapa siap kamu menghadapi bahaya stroke!</p>
+            <div class="level-pills-row">
+              <span class="level-badge">20 Soal Standar</span>
+              <span class="level-badge">Skor & Evaluasi</span>
+              <span class="level-badge">Pembahasan Medis</span>
+            </div>
+            <button class="btn-primary" id="btn-play-kuis"
+              style="background: linear-gradient(135deg, #10b981, #059669);">
+              <span>Mulai Kuis 20 Soal</span>
+              <span>📝</span>
+            </button>
+          </div>
+          <div class="game-card" data-aos="fade-up" data-aos-delay="250" style="border-top: 3px solid #8b5cf6;">
+            <div class="game-card-icon" style="background: rgba(139, 92, 246, 0.15); color: #8b5cf6;">🃏</div>
+            <h3>Game Memori Kartu Otak</h3>
+            <p>Latih daya konsentrasi & memori visualmu dengan mencocokkan pasangan kartu istilah medis dan ikon
+              kesehatan otak.</p>
+            <div class="level-pills-row">
+              <span class="level-badge">Uji Ingatan</span>
+              <span class="level-badge">Hitungan Langkah</span>
+              <span class="level-badge">Skor Kecepatan</span>
+            </div>
+            <button class="btn-primary" id="btn-play-memory"
+              style="background: linear-gradient(135deg, #8b5cf6, #6d28d9);">
+              <span>Main Memori Kartu</span>
+              <span>🧠</span>
+            </button>
+          </div>
+
+          <!-- Game 6: Simulasi Kasus Cepat FAST -->
+          <div class="game-card" data-aos="fade-up" data-aos-delay="300" style="border-top: 3px solid #ef4444;">
+            <div class="game-card-icon" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;">🚨</div>
+            <h3>Simulasi Cepat Tanggap FAST</h3>
+            <p>Skenario kasus darurat nyata: uji kecepatan dan ketepatan keputusanmu menyelamatkan pasien dalam golden
+              period.</p>
+            <div class="level-pills-row">
+              <span class="level-badge">5 Skenario Nyata</span>
+              <span class="level-badge">Skor Refleks</span>
+              <span class="level-badge">Penyelamat FAST</span>
+            </div>
+            <button class="btn-primary" id="btn-play-simulasi"
+              style="background: linear-gradient(135deg, #ef4444, #b91c1c);">
+              <span>Mulai Simulasi FAST</span>
+              <span>⚡</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           SCREEN 3: PEMILIHAN LEVEL (4 LEVEL)
+           ======================================================== -->
+      <section id="view-level-select" class="view-screen">
+        <div>
+          <h2 id="level-selector-title" style="font-size: 1.6rem; margin-bottom: 4px;">Pilih Level</h2>
+          <p id="level-selector-desc" style="color: #94a3b8; font-size: 0.95rem;">Tiap level punya tantangan dan topik
+            seru yang berbeda.</p>
+        </div>
+
+        <div class="level-grid" id="level-cards-container">
+          <!-- Diisi dinamis oleh Javascript -->
+        </div>
+
+        <div style="margin-top: 24px;">
+          <button class="btn-back" id="btn-back-to-dash" style="width: 100%; justify-content: center;">← Kembali ke
+            Halaman Utama</button>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           SCREEN 4: ARENA PERMAINAN TTS
+           ======================================================== -->
+      <section id="view-tts-game" class="view-screen">
+        <div class="game-header-bar">
+          <div class="game-title-info">
+            <h3 id="tts-level-title">Normal</h3>
+          </div>
+          <div class="game-live-stats">
+            <button type="button" class="btn-secondary" id="btn-back-to-levels" style="padding: 6px 14px; font-size: 0.85rem;">← Pilihan Level</button>
+            <div class="hud-item" id="tts-timer-box">
+              <span>⏳ Sisa Waktu:</span>
+              <strong id="tts-timer">03:00</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-layout-split">
+          <!-- 2. TTS Clues List (Soal) -->
+          <div class="clues-panel">
+            <div>
+              <div class="clues-section-title">👉 Mendatar (Across)</div>
+              <div id="tts-clues-across" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;"></div>
+            </div>
+            <div>
+              <div class="clues-section-title">👇 Menurun (Down)</div>
+              <div id="tts-clues-down" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;"></div>
+            </div>
+          </div>
+
+          <!-- 3. TTS Board (Game) -->
+          <div>
+            <div class="board-container">
+              <div id="tts-grid-board" class="tts-grid"></div>
+            </div>
+            <div class="fact-banner-box" id="tts-fact-badge">
+              💡 Fakta Medis Penting
+            </div>
+            <div class="game-controls-row">
+              <button class="btn-primary" id="btn-check-tts" style="width: 100%;">✓ Periksa Jawaban & Simpan</button>
+              <button type="button" class="btn-secondary" id="btn-reset-tts" style="width: 100%; justify-content: center; margin-top: 8px;">↺ Mulai Ulang Level Ini</button>
+            </div>
+            <div style="margin-top: 14px;">
+              <button class="btn-back" id="btn-back-to-levels-bottom" style="width: 100%; justify-content: center;">←
+                Kembali ke Pilihan Level</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           SCREEN 5: ARENA PERMAINAN CARI KATA (WORD SEARCH)
+           ======================================================== -->
+      <section id="view-wordsearch-game" class="view-screen">
+        <div class="game-header-bar">
+          <div class="game-title-info">
+            <h3 id="ws-level-title">Normal</h3>
+          </div>
+          <div class="game-live-stats">
+            <button type="button" class="btn-secondary" id="btn-back-to-levels-ws" style="padding: 6px 14px; font-size: 0.85rem;">← Pilihan Level</button>
+            <div class="hud-item">
+              <span>🎯 Ditemukan:</span>
+              <strong id="ws-found-count">0/5</strong>
+            </div>
+            <div class="hud-item" id="ws-timer-box">
+              <span>⏳ Sisa Waktu:</span>
+              <strong id="ws-timer">03:00</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-layout-split">
+          <!-- 2. Target Words Panel (Daftar Temuan Kata / Petunjuk) -->
+          <div class="clues-panel">
+            <div class="clues-section-title">🏆 Kata yang Berhasil Kamu Temukan:</div>
+            <p style="font-size:0.75rem; color:#94a3b8;">Geser huruf (bisa mendatar, menurun, atau miring) untuk
+              menemukan kata tersembunyi. Kata yang berhasil kamu temukan bakal muncul di bawah!</p>
+            <div class="target-word-list" id="ws-words-list"></div>
+          </div>
+
+          <!-- 3. Word Search Board (Game) -->
+          <div>
+            <div class="board-container">
+              <div id="ws-grid-board" class="wordsearch-grid"></div>
+            </div>
+            <div class="fact-banner-box" id="ws-fact-badge">
+              💡 Fakta Medis Penting
+            </div>
+            <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px;">
+              <button type="button" class="btn-secondary" id="btn-reset-ws" style="width: 100%; justify-content: center;">↺ Acak & Mulai Ulang Level</button>
+              <button class="btn-back" id="btn-back-to-levels-ws-bottom" style="width: 100%; justify-content: center;">←
+                Kembali ke Pilihan Level</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           SCREEN 6: KUIS MITOS VS FAKTA STROKE
+           ======================================================== -->
+      <section id="view-mitos-fakta" class="view-screen">
+        <div style="margin-bottom: 20px;">
+          <h2 style="font-size: 1.6rem; margin-bottom: 4px;">💡 Kuis Mitos atau Fakta Stroke</h2>
+          <p style="color: #94a3b8; font-size: 0.95rem;">Uji wawasanmu dan pelajari fakta medis sebenarnya seputar
+            stroke!</p>
+        </div>
+
+        <div
+          style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 24px; max-width: 650px; margin: 0 auto; box-shadow: var(--shadow-md);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <span style="font-weight: 700; color: #f59e0b; font-size: 0.9rem;" id="ct-myth-counter">Pernyataan 1 dari
+              5</span>
+            <span style="font-size: 0.85rem; color: #94a3b8;" id="ct-myth-score">Skor: 0</span>
+          </div>
+
+          <div
+            style="background: rgba(245, 158, 11, 0.08); border-radius: 12px; padding: 20px; margin-bottom: 20px; min-height: 80px; display: flex; align-items: center; justify-content: center; text-align: center;">
+            <p id="ct-myth-statement"
+              style="font-size: 1.15rem; font-weight: 700; line-height: 1.5; color: var(--text-main);">Memuat
+              pernyataan...</p>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+            <button type="button" class="btn-primary"
+              style="background: linear-gradient(135deg, #10b981, #059669); justify-content: center; padding: 14px;"
+              onclick="ctAnswerMyth(true)">
+              <span>✅ FAKTA</span>
+            </button>
+            <button type="button" class="btn-primary"
+              style="background: linear-gradient(135deg, #ef4444, #dc2626); justify-content: center; padding: 14px;"
+              onclick="ctAnswerMyth(false)">
+              <span>❌ MITOS</span>
+            </button>
+          </div>
+
+          <div id="ct-myth-feedback"
+            style="display: none; padding: 14px; border-radius: 10px; font-size: 0.95rem; margin-bottom: 16px; line-height: 1.5;">
+          </div>
+
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn-primary" id="ct-btn-myth-next" style="background: #3b82f6; flex: 1; justify-content: center;"
+              onclick="ctNextMyth()">Pernyataan Berikutnya →</button>
+            <button type="button" class="btn-back" style="flex: 1; justify-content: center;"
+              onclick="showView('view-dashboard')">← Ke Menu Utama</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           SCREEN 7: KUIS PENGETAHUAN STROKE (20 SOAL SKT)
+           ======================================================== -->
+      <section id="view-kuis-stroke" class="view-screen">
+        <div
+          style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h2 style="font-size: 1.6rem; margin-bottom: 4px;">📝 Kuis Pemahaman Stroke Remaja (20 Soal)</h2>
+            <p style="color: #94a3b8; font-size: 0.95rem;">Jawab 20 pertanyaan untuk mengukur seberapa siap kamu
+              menghadapi ancaman stroke!</p>
+          </div>
+          <button type="button" class="btn-back" onclick="showView('view-dashboard')">← Kembali ke Pilihan Game</button>
+        </div>
+
+        <div
+          style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 24px; max-width: 750px; margin: 0 auto; box-shadow: var(--shadow-md);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <span style="font-weight: 700; color: #10b981; font-size: 0.9rem;" id="ct-quiz-counter">Soal 1 dari
+              20</span>
+            <span style="font-size: 0.85rem; color: #94a3b8;" id="ct-quiz-score-badge">Skor: 0</span>
+          </div>
+
+          <div
+            style="width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; margin-bottom: 20px;">
+            <div id="ct-quiz-prog-bar"
+              style="width: 5%; height: 100%; background: linear-gradient(90deg, #10b981, #06b6d4); transition: width 0.3s ease;">
+            </div>
+          </div>
+
+          <h3 id="ct-quiz-question-text"
+            style="font-size: 1.15rem; font-weight: 700; margin-bottom: 18px; line-height: 1.5;">Pertanyaan kuis
+            muncul di sini...</h3>
+
+          <div id="ct-quiz-options-list" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+            <!-- Options dirender oleh JavaScript -->
+          </div>
+
+          <div id="ct-quiz-explanation"
+            style="display: none; background: rgba(16, 185, 129, 0.12); border-left: 4px solid #10b981; padding: 12px; border-radius: 8px; font-size: 0.92rem; margin-bottom: 20px; line-height: 1.5; color: var(--text-main);">
+          </div>
+
+          <div style="display: flex; gap: 12px; justify-content: space-between;">
+            <button type="button" class="btn-secondary" id="ct-btn-quiz-prev"
+              style="flex: 1 1 auto; justify-content: center;" onclick="ctPrevQuizQuestion()">← Soal Sebelumnya</button>
+            <button type="button" class="btn-primary" id="ct-btn-quiz-next"
+              style="flex: 1 1 auto; justify-content: center;" onclick="ctNextQuizQuestion()">Soal Berikutnya →</button>
+          </div>
+
+          <!-- HASIL AKHIR KUIS 20 SOAL -->
+          <div id="ct-quiz-result-box"
+            style="display: none; margin-top: 24px; padding: 20px; border-radius: 12px; background: rgba(16, 185, 129, 0.08); border: 1px solid #10b981; text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom: 8px;">🏆</div>
+            <h4 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 6px;">Kuis Selesai!</h4>
+            <p id="ct-quiz-final-score"
+              style="font-size: 1.25rem; font-weight: 700; color: #10b981; margin-bottom: 10px;">Skor Kamu: 100 / 100
+            </p>
+            <p id="ct-quiz-final-desc"
+              style="font-size: 0.95rem; color: #94a3b8; max-width: 500px; margin: 0 auto 16px;">Luar biasa! Pemahamanmu
+              mengenai stroke sangat baik.</p>
+            <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+              <button type="button" class="btn-primary" onclick="ctResetQuiz()">Ulangi Kuis ↺</button>
+              <button type="button" class="btn-back" onclick="showView('view-dashboard')">← Ke Menu Utama</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           SCREEN 8: GAME MEMORI KARTU OTAK
+           ======================================================== -->
+      <section id="view-memori-game" class="view-screen">
+        <div
+          style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h2 style="font-size: 1.6rem; margin-bottom: 4px;">🧠 Game Memori Kartu Otak</h2>
+            <p style="color: #94a3b8; font-size: 0.95rem;">Uji daya ingatmu dengan mencocokkan pasangan simbol & istilah
+              penting stroke!</p>
+          </div>
+          <button type="button" class="btn-back" onclick="showView('view-dashboard')">← Kembali ke Pilihan Game</button>
+        </div>
+
+        <!-- STATS BAR -->
+        <div style="display: flex; justify-content: center; gap: 18px; margin-bottom: 20px; flex-wrap: wrap;">
+          <div class="stat-pill" style="min-width: 120px; text-align: center;">
+            <div class="num" id="ct-mem-moves" style="color: #818cf8;">0</div>
+            <div class="label">Langkah</div>
+          </div>
+          <div class="stat-pill" style="min-width: 120px; text-align: center;">
+            <div class="num" id="ct-mem-matches" style="color: #10b981;">0 / 6</div>
+            <div class="label">Pasangan Ditemukan</div>
+          </div>
+          <div class="stat-pill" style="min-width: 120px; text-align: center;">
+            <div class="num" id="ct-mem-timer" style="color: #f59e0b;">00:00</div>
+            <div class="label">Waktu</div>
+          </div>
+        </div>
+
+        <!-- CELEBRATION BANNER -->
+        <div id="ct-mem-finish-banner" class="hidden"
+          style="display: none; background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(99, 102, 241, 0.15)); border: 2px solid #10b981; border-radius: 16px; padding: 24px; text-align: center; max-width: 520px; margin: 0 auto 20px;">
+          <div style="font-size: 2.5rem; margin-bottom: 8px;">🎉</div>
+          <h3 style="font-size: 1.4rem; font-weight: 800; color: #10b981; margin-bottom: 6px;">Hebat! Memori Otakmu
+            Tajam!</h3>
+          <p id="ct-mem-finish-text" style="color: var(--text-main); font-size: 0.95rem; margin-bottom: 16px;">Semua
+            pasangan kartu berhasil ditemukan!</p>
+          <button type="button" class="btn-primary" onclick="initCtMemoryGame()" style="margin: 0 auto;">Main Lagi
+            ↺</button>
+        </div>
+
+        <!-- GRID KARTU -->
+        <div class="ct-memory-grid" id="ct-memory-grid">
+          <!-- Di-render oleh JavaScript -->
+        </div>
+
+        <div style="text-align: center; margin-top: 18px;">
+          <button type="button" class="btn-secondary" onclick="initCtMemoryGame()"
+            style="display: inline-flex; width: auto; padding: 10px 24px;">Acak Ulang Kartu ↺</button>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           SCREEN 9: SIMULASI CEPAT TANGGAP DARURAT FAST (BERSKOR)
+           ======================================================== -->
+      <section id="view-simulasi-fast" class="view-screen">
+        <div
+          style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h2 style="font-size: 1.6rem; margin-bottom: 4px;">🚨 Simulasi Kasus Darurat FAST</h2>
+            <p style="color: #94a3b8; font-size: 0.95rem;">Hadapi situasi darurat nyata dan ambil keputusan cepat golden
+              hour!</p>
+          </div>
+          <button type="button" class="btn-back" onclick="showView('view-dashboard')">← Kembali ke Pilihan Game</button>
+        </div>
+
+        <div style="max-width: 680px; margin: 0 auto;">
+          <!-- PROGRESS & SCORE BAR -->
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; background: var(--bg-card); padding: 14px 20px; border-radius: 12px; border: 1px solid var(--border-color);">
+            <div style="font-weight: 700; color: var(--text-main); font-size: 0.95rem;" id="ct-sim-counter">Skenario 1
+              dari 5</div>
+            <div style="font-weight: 800; color: #ef4444; font-size: 1.05rem;" id="ct-sim-score">Skor: 0 Poin</div>
+          </div>
+
+          <!-- QUESTION CARD -->
+          <div class="game-card" style="border-top: 4px solid #ef4444; padding: 24px; margin-bottom: 20px;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+              <span style="font-size: 1.8rem;" id="ct-sim-icon">⚡</span>
+              <div>
+                <h3 style="font-size: 1.25rem; margin: 0; color: var(--text-main);" id="ct-sim-title">Skenario Kasus
+                </h3>
+                <span style="font-size: 0.8rem; color: #ef4444; font-weight: 600;" id="ct-sim-urgency">Respons Kritis
+                  Golden Period</span>
+              </div>
+            </div>
+            <p style="font-size: 1.05rem; line-height: 1.6; color: var(--text-main); margin-bottom: 20px;"
+              id="ct-sim-situation">
+              Situasi skenario...
+            </p>
+
+            <div style="font-weight: 700; font-size: 0.92rem; color: #94a3b8; margin-bottom: 12px;">PILIH TINDAKAN
+              TEPAT:</div>
+            <!-- OPTIONS -->
+            <div id="ct-sim-options">
+              <!-- Di-render oleh JavaScript -->
+            </div>
+
+            <!-- FEEDBACK BOX -->
+            <div id="ct-sim-feedback" class="hidden"
+              style="margin-top: 18px; padding: 16px; border-radius: 12px; font-size: 0.92rem; line-height: 1.5;">
+              <!-- Penjelasan medis instan -->
+            </div>
+
+            <!-- NEXT BUTTON -->
+            <div style="margin-top: 18px; text-align: right;">
+              <button type="button" class="btn-primary hidden" id="btn-ct-sim-next" onclick="nextCtFastSimulation()"
+                style="background: linear-gradient(135deg, #ef4444, #b91c1c); display: inline-flex;">
+                <span>Skenario Berikutnya ➔</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- FINISH BANNER -->
+          <div id="ct-sim-finish-card" class="game-card hidden"
+            style="border-top: 4px solid #10b981; padding: 32px 24px; text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 10px;">🏆</div>
+            <h3 style="font-size: 1.5rem; font-weight: 800; color: #10b981; margin-bottom: 8px;">Simulasi FAST Selesai!
+            </h3>
+            <p id="ct-sim-final-score-text"
+              style="font-size: 1.3rem; font-weight: 700; color: var(--text-main); margin-bottom: 10px;">Skor Akhir: 100
+              / 100</p>
+            <p id="ct-sim-final-feedback"
+              style="color: #94a3b8; font-size: 0.95rem; line-height: 1.6; max-width: 500px; margin: 0 auto 20px;">
+              Kesiapsiagaanmu menghadapi kondisi darurat stroke luar biasa!
+            </p>
+            <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+              <button type="button" class="btn-primary" onclick="openFastSimulation()"
+                style="background: linear-gradient(135deg, #ef4444, #b91c1c);">Ulangi Simulasi ↺</button>
+              <button type="button" class="btn-secondary" onclick="showView('view-dashboard')">Kembali ke Menu
+                Game</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL POPUP SELESAI LEVEL (DI LUAR #app AGAR TIDAK TERJEBAK STACKING CONTEXT) -->
+  <div class="modal-overlay" id="success-modal">
+      <div class="modal-card">
+        <div class="modal-icon-badge">🎉</div>
+        <h3 id="modal-title">Keren Banget! Level Selesai!</h3>
+        <p id="modal-message">Kamu berhasil menyelesaikan tantangan materi ini dengan sangat baik.</p>
+
+        <div class="score-summary-grid">
+          <div class="score-box-item">
+            <div class="val" id="modal-score">100</div>
+            <div class="lbl">Skor Kamu</div>
+          </div>
+          <div class="score-box-item">
+            <div class="val" id="modal-time">01:15</div>
+            <div class="lbl">Waktu Main</div>
+          </div>
+        </div>
+
+        <div class="education-takeaway" id="modal-takeaway">
+          Poin Penting: Jangan sepelekan tanda bahaya stroke ya!
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn-primary" id="btn-modal-next">Lanjut ke Level Berikutnya →</button>
+          <button class="btn-secondary" id="btn-modal-menu"
+            style="background:#f1f5f9; color:#1e293b; border-color:#cbd5e1;">📋 Pilihan Level</button>
+          <button class="btn-secondary" id="btn-modal-home"
+            style="background:#e0e7ff; color:#3730a3; border-color:#c7d2fe;">🏠 Ke Menu Utama</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL POPUP WAKTU HABIS (TIMEOUT) -->
+    <div class="modal-overlay" id="timeout-modal">
+      <div class="modal-card">
+        <div class="modal-icon-badge"
+          style="background: linear-gradient(135deg, #ef4444, #f59e0b); box-shadow: 0 10px 20px rgba(239, 68, 68, 0.35);">
+          ⏰</div>
+        <h3 id="timeout-title" style="color: #ef4444;">Waktumu Habis!</h3>
+        <p id="timeout-message">Waktu untuk level ini sudah habis nih. Penanganan stroke itu harus cepat (Time is
+          Brain!). Semangat, yuk coba asah kecepatanmu lagi!</p>
+
+        <div class="score-summary-grid">
+          <div class="score-box-item">
+            <div class="val" id="timeout-score">0</div>
+            <div class="lbl">Skor Kamu</div>
+          </div>
+          <div class="score-box-item">
+            <div class="val" id="timeout-solved">0</div>
+            <div class="lbl">Kata yang Terjawab</div>
+          </div>
+        </div>
+
+        <div class="education-takeaway" id="timeout-takeaway"
+          style="background: #fef2f2; border-left-color: #ef4444; color: #991b1b;">
+          Info Penting: Setiap menit telat ditolong, jutaan sel otak bisa rusak permanen. Jadi, reaksi cepat itu nomor
+          satu!
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn-primary" id="btn-timeout-retry"
+            style="background: linear-gradient(135deg, #ef4444, #f59e0b);">↺ Coba Lagi Level Ini</button>
+          <button class="btn-secondary" id="btn-timeout-menu"
+            style="background:#f1f5f9; color:#1e293b; border-color:#cbd5e1;">📋 Pilihan Level</button>
+          <button class="btn-secondary" id="btn-timeout-home"
+            style="background:#e0e7ff; color:#3730a3; border-color:#c7d2fe;">🏠 Ke Menu Utama</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL POPUP PEMBERIAN ID SETELAH DAFTAR -->
+    <div class="modal-overlay" id="register-id-modal">
+      <div class="modal-card" style="text-align: center; max-width: 440px; border-top: 5px solid #10b981;">
+        <div class="modal-icon-badge" style="background: linear-gradient(135deg, #10b981, #059669); font-size: 2rem;">🎉
+        </div>
+        <h3 style="font-size: 1.45rem; font-weight: 800; margin: 12px 0 6px; color: #0f172a;">Pendaftaran Berhasil!</h3>
+        <p style="color: #64748b; font-size: 0.92rem; margin-bottom: 20px;">
+          Selamat datang, <strong id="reg-success-name" style="color: #1e293b;">Peserta</strong>! Akunmu telah aktif.
+          Ini adalah ID Peserta unikmu:
+        </p>
+
+        <div
+          style="background: rgba(99, 102, 241, 0.08); border: 2px dashed #6366f1; border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; position: relative;">
+          <span
+            style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; color: #6366f1; font-weight: 700; display: block; margin-bottom: 6px;">ID
+            Peserta Kamu</span>
+          <div id="reg-success-id" style="font-size: 2.2rem; font-weight: 800; color: #4f46e5; letter-spacing: 2px;">
+            R-1024</div>
+          <button type="button" onclick="copyRegisteredId()"
+            style="margin-top: 10px; background: rgba(99, 102, 241, 0.15); border: none; color: #4338ca; font-weight: 600; font-size: 0.82rem; padding: 6px 14px; border-radius: 8px; cursor: pointer;">📋
+            Salin ID</button>
+        </div>
+
+        <div
+          style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 22px; font-size: 0.82rem; color: #475569; line-height: 1.5; text-align: left;">
+          💡 <strong>Catatan Penting:</strong> Simpan atau catat ID ini ya! Kamu bisa masuk kembali kapan saja di tab
+          <strong>Masuk Kembali</strong> menggunakan <strong>ID Peserta</strong> atau <strong>Nama Pengguna</strong>
+          beserta kata sandimu.
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-reg-modal-continue" onclick="handleContinueFromRegModal()"
+          style="width: 100%; justify-content: center; padding: 14px; font-size: 1rem; border-radius: 12px;">
+          <span>Lanjut ke Menu Pilihan</span>
+          <span>➔</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast"></div>
+
+    <!-- AESTHETIC CUSTOM ALERT & CONFIRM MODAL -->
+    <div id="custom-alert-modal" class="custom-modal-overlay" style="display: none;">
+      <div class="custom-modal-card">
+        <div class="custom-modal-icon-wrapper" id="custom-alert-icon">✨</div>
+        <h3 class="custom-modal-title" id="custom-alert-title">Pemberitahuan</h3>
+        <p class="custom-modal-message" id="custom-alert-message">Pesan notifikasi di sini.</p>
+        <div class="custom-modal-actions">
+          <button type="button" class="custom-btn custom-btn-cancel" id="custom-alert-cancel-btn" style="display: none;" onclick="closeCustomAlert(false)">Batal</button>
+          <button type="button" class="custom-btn custom-btn-confirm" id="custom-alert-confirm-btn" onclick="closeCustomAlert(true)">Mengerti</button>
+        </div>
+      </div>
+    </div>
+
+  <!-- AOS (Animate On Scroll) Library -->
+  <script src="assets/aos/aos.js"></script>
+  <!-- Scripts -->
+  <script src="data-stroke.js?v=2.5"></script>
+  <script src="app.js?v=2.5"></script>
+</body>
+
+</html>

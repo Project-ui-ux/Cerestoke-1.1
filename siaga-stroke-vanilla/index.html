@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siaga Stroke - Platform Presisi Klinis & Perawatan Stroke</title>
+  <meta name="description" content="Platform Deteksi Risiko Mandiri, Edukasi FAST, dan Panduan Caregiver Stroke">
+  
+  <!-- Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- AOS (Animate On Scroll) Library -->
+  <link rel="stylesheet" href="assets/aos/aos.css">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css?v=2.2">
+</head>
+<body>
+
+  <!-- AUDIO BACKGROUND MUSIC (BGM) -->
+  <audio id="bgm-music" loop preload="auto">
+    <source src="assets/audio/Envici November - Original Instrument.mp3" type="audio/mpeg">
+    <source src="assets/audio/backsound.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- TOMBOL FLOATING MUSIK BGM (SELALU DAPAT DIAKSES) -->
+  <button type="button" class="floating-music-btn" id="btn-floating-music" onclick="toggleBGM()" title="Nyalakan / Matikan Musik Latar" aria-label="Musik Latar">
+    <span class="music-note-icon" id="floating-music-icon">🎵</span>
+    <span class="music-wave-bars" id="floating-music-bars">
+      <span class="bar bar-1"></span>
+      <span class="bar bar-2"></span>
+      <span class="bar bar-3"></span>
+    </span>
+    <span class="music-btn-text" id="floating-music-text">Musik</span>
+  </button>
+
+  <!-- ========================================================
+       TOMBOL TOGGLE BUKA/TUTUP SIDEBAR (KHUSUS LAPTOP/PC)
+       ======================================================== -->
+  <button type="button" class="sidebar-toggle-btn" id="btn-toggle-sidebar" onclick="toggleSidebar()" title="Buka Sidebar Navigasi" aria-label="Buka Sidebar">
+    <span class="toggle-icon">☰</span>
+  </button>
+
+  <!-- ========================================================
+       VERTICAL SIDEBAR NAVIGATION (BISA BUKA/TUTUP DI LAPTOP/PC)
+       ======================================================== -->
+  <aside class="sidebar" id="main-sidebar">
+    <div class="sidebar-brand">
+      <div style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;" onclick="switchView('beranda')">
+        <div class="brand-icon">🧠</div>
+        <div class="brand-text">
+          <h1>Siaga Stroke</h1>
+          <span>Presisi Klinis & Caregiver</span>
+        </div>
+      </div>
+      <button type="button" class="btn-sidebar-close" onclick="toggleSidebar()" title="Tutup Sidebar" aria-label="Tutup Sidebar">✕</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">MENU UTAMA</div>
+      <ul class="nav-links">
+        <li>
+          <button type="button" class="nav-link-btn active" id="nav-btn-beranda" onclick="switchView('beranda')">
+            <span class="tab-icon">🏠</span> <span class="tab-text">Beranda</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-link-btn" id="nav-btn-deteksi" onclick="switchView('deteksi')">
+            <span class="tab-icon">🩺</span> <span class="tab-text">Deteksi Risiko</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-link-btn" id="nav-btn-edukasi" onclick="switchView('edukasi')">
+            <span class="tab-icon">📚</span> <span class="tab-text">Pusat Edukasi</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-link-btn" id="nav-btn-caregiver" onclick="switchView('caregiver')">
+            <span class="tab-icon">🤝</span> <span class="tab-text">Caregiver Hub</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <!-- Back to CerebroTeens Game -->
+      <a href="../index.html#game" class="nav-game-link" title="Kembali ke Game TTS CerebroTeens">
+        <span>🎮</span> <span class="link-text">Game TTS Cerebro</span>
+      </a>
+
+      <!-- Emergency 112 -->
+      <button type="button" class="btn-emergency-sidebar" onclick="openEmergencyModal()">
+        <span>🚨</span> <span>Darurat 112</span>
+      </button>
+
+      <!-- Sidebar Controls -->
+      <div class="sidebar-controls">
+        <button type="button" class="btn-icon" id="btn-theme-toggle" onclick="toggleTheme()" title="Ubah Mode Siang / Malam" aria-label="Ubah Tema">🌙</button>
+
+        <button type="button" class="btn-icon" id="btn-music-toggle" onclick="toggleBGM()" title="Musik Latar">🎵</button>
+
+        <button type="button" class="btn-icon" onclick="openNotificationsModal()" title="Notifikasi">🔔</button>
+
+        <button type="button" class="btn-icon" id="btn-auth-user" onclick="openAuthModal()" title="Akun Pengguna">👤</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================================
+       FLOATING PILL NAVBAR DIBAWAH (KHUSUS MOBILE)
+       ======================================================== -->
+  <nav class="mobile-floating-pill" id="mobile-navbar">
+    <button type="button" class="mobile-pill-btn active" id="m-nav-beranda" onclick="switchView('beranda')" title="Beranda">
+      <span>🏠</span>
+      <span class="m-label">Beranda</span>
+    </button>
+    <button type="button" class="mobile-pill-btn" id="m-nav-deteksi" onclick="switchView('deteksi')" title="Deteksi">
+      <span>🩺</span>
+      <span class="m-label">Deteksi</span>
+    </button>
+    <button type="button" class="mobile-pill-btn" id="m-nav-edukasi" onclick="switchView('edukasi')" title="Edukasi">
+      <span>📚</span>
+      <span class="m-label">Edukasi</span>
+    </button>
+    <button type="button" class="mobile-pill-btn" id="m-nav-caregiver" onclick="switchView('caregiver')" title="Caregiver">
+      <span>🤝</span>
+      <span class="m-label">Caregiver</span>
+    </button>
+    <button type="button" class="mobile-pill-btn" id="m-btn-theme" onclick="toggleTheme()" title="Ubah Tema">
+      <span id="m-theme-icon">🌙</span>
+      <span class="m-label">Tema</span>
+    </button>
+    <a href="../index.html#game" class="mobile-pill-btn m-game-btn" title="Game TTS">
+      <span>🎮</span>
+      <span class="m-label">Game</span>
+    </a>
+    <button type="button" class="mobile-pill-btn" onclick="openEmergencyModal()" title="Darurat 112">
+      <span>🚨</span>
+      <span class="m-label">112</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================
+       MAIN APP WRAPPER
+       ======================================================== -->
+  <main class="main-wrapper">
+
+    <!-- ----------------------------------------------------
+         SCREEN 1: BERANDA / DASHBOARD
+         ---------------------------------------------------- -->
+    <section id="view-beranda" class="screen-view active">
+      <!-- HERO BANNER -->
+      <div class="hero-card" data-aos="fade-down" data-aos-duration="600">
+        <div class="hero-badge">⚡ Tindakan Cepat Menyelamatkan Otak</div>
+        <h2>Kenali Gejala Stroke Sejak Menit Pertama</h2>
+        <p>Setiap detik sangat berharga (Time is Brain). Lebih dari 80% serangan stroke dapat dicegah dan pemulihan optimal diraih bila ditangani dalam "Golden Hour" 4,5 jam pertama.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn-primary" onclick="switchView('deteksi')">🩺 Mulai Deteksi Risiko</button>
+          <button type="button" class="btn-outline-white" onclick="switchView('edukasi')">📖 Pelajari Gejala FAST</button>
+        </div>
+      </div>
+
+      <!-- STATUS & STATS OVERVIEW CARDS -->
+      <div class="grid-3" style="margin-bottom: 2rem;">
+        <div class="card" data-aos="fade-up" data-aos-delay="100" style="border-left: 4px solid var(--primary);">
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.35rem;">Status Kesehatan Hari Ini</div>
+          <div style="font-size: 1.4rem; font-weight: 800; color: #15803d; margin-bottom: 0.35rem;">🟢 Terpantau Stabil</div>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">Lanjutkan rutinitas skrining mandiri dan pantau panduan gaya hidup sehat.</p>
+        </div>
+
+        <div class="card" data-aos="fade-up" data-aos-delay="200" style="border-left: 4px solid #0284c7;">
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.35rem;">Target Tekanan Darah</div>
+          <div style="font-size: 1.4rem; font-weight: 800; color: #0284c7; margin-bottom: 0.35rem;">< 120/80 mmHg</div>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">Kontrol asupan garam/natrium harian dan hindari stres berkepanjangan.</p>
+        </div>
+
+        <div class="card" data-aos="fade-up" data-aos-delay="300" style="border-left: 4px solid var(--accent-red);">
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.35rem;">Waktu Emas (Golden Hour)</div>
+          <div style="font-size: 1.4rem; font-weight: 800; color: var(--accent-red); margin-bottom: 0.35rem;">< 4,5 Jam</div>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">Penanganan trombolisis efektif menyelamatkan sel-sel otak dalam rentang waktu ini.</p>
+        </div>
+      </div>
+
+      <!-- FAST QUICK STRIP -->
+      <div class="fast-strip" data-aos="zoom-in" data-aos-duration="600">
+        <div class="fast-text">
+          <h4>🚨 Protokol Darurat F.A.S.T</h4>
+          <p>Bila muncul salah satu tanda berikut secara mendadak, segera bawa ke IGD Rumah Sakit terdekat atau hubungi 112:</p>
+        </div>
+        <div class="fast-badges">
+          <span class="fast-pill">F - Face (Senyum Mencong)</span>
+          <span class="fast-pill">A - Arms (Lengan Lemas)</span>
+          <span class="fast-pill">S - Speech (Bicara Pelo)</span>
+          <span class="fast-pill">T - Time (Panggil 112 Sekarang)</span>
+        </div>
+      </div>
+
+      <!-- 3 PILAR LAYANAN -->
+      <div class="grid-3">
+        <div class="card" data-aos="fade-up" data-aos-delay="100">
+          <div class="card-header">
+            <h3 class="card-title"><span class="card-icon">🩺</span> Deteksi Risiko Medis</h3>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.25rem;">
+            Penilaian mandiri komprehensif: Kuis pemahaman 20 soal (SKT), skrining 10 faktor klinis (tensi, kolesterol, gula darah), dan tren tekanan darah harian.
+          </p>
+          <button type="button" class="btn-primary" style="background: var(--primary); color: white;" onclick="switchView('deteksi')">
+            Mulai Deteksi →
+          </button>
+        </div>
+
+        <div class="card" data-aos="fade-up" data-aos-delay="200">
+          <div class="card-header">
+            <h3 class="card-title"><span class="card-icon">📚</span> Pusat Edukasi Interaktif</h3>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.25rem;">
+            Akses komik edukasi bergambar (oleh Tri Antika RKP, M.Kep., Sp.Kep.M.B), video pembelajaran medis dokter saraf, kuis Mitos vs Fakta, dan game memori.
+          </p>
+          <button type="button" class="btn-primary" style="background: var(--primary); color: white;" onclick="switchView('edukasi')">
+            Buka Edukasi →
+          </button>
+        </div>
+
+        <div class="card" data-aos="fade-up" data-aos-delay="300">
+          <div class="card-header">
+            <h3 class="card-title"><span class="card-icon">🤝</span> Pendamping Pasien (Caregiver)</h3>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.25rem;">
+            5 Modul klinis: panduan penderita disfagia, mobilisasi Range of Motion (ROM), alih baring pencegah dekubitus, checklist harian, dan evaluasi ZBI.
+          </p>
+          <button type="button" class="btn-primary" style="background: var(--primary); color: white;" onclick="switchView('caregiver')">
+            Akses Panduan →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------
+         SCREEN 2: DETEKSI RISIKO
+         ---------------------------------------------------- -->
+    <section id="view-deteksi" class="screen-view">
+      <div style="margin-bottom: 1.5rem;">
+        <span class="fast-pill" style="background: var(--primary-light); color: var(--primary);">🩺 Deteksi Dini & Parameter Medis</span>
+        <h2 style="font-size: 1.8rem; font-weight: 800; margin-top: 0.5rem;">Penilaian Risiko & Pemahaman Stroke</h2>
+        <p style="color: var(--text-muted);">Pilih salah satu tab di bawah ini untuk kuis pemahaman 20 soal, skrining 10 indikator klinis & profil risiko, atau grafik tren tekanan darah.</p>
+      </div>
+
+      <!-- TABS NAV -->
+      <div class="tab-pills">
+        <button type="button" class="tab-pill-btn active" id="tab-deteksi-quiz" onclick="switchDeteksiTab('quiz')">
+          1. Kuis Pemahaman (20 Soal)
+        </button>
+        <button type="button" class="tab-pill-btn" id="tab-deteksi-screening" onclick="switchDeteksiTab('screening')">
+          2. Skrining 10 Faktor Risiko
+        </button>
+        <button type="button" class="tab-pill-btn" id="tab-deteksi-chart" onclick="switchDeteksiTab('chart')">
+          3. Catatan Tekanan Darah
+        </button>
+      </div>
+
+      <!-- SUBTAB 1: KUIS PEMAHAMAN (20 SOAL) -->
+      <div id="subtab-quiz" class="tab-content-panel active">
+        <div class="quiz-box">
+          <div class="quiz-header">
+            <span style="font-weight: 700; color: var(--primary); font-size: 0.9rem;" id="quiz-counter">Soal 1 dari 20</span>
+            <span style="font-size: 0.85rem; color: var(--text-muted);" id="quiz-score-live">Skor: 0</span>
+          </div>
+
+          <div class="quiz-progress-bar-wrap">
+            <div class="quiz-progress-bar" id="quiz-progress-bar"></div>
+          </div>
+
+          <h3 class="quiz-question-text" id="quiz-question-text">Memuat pertanyaan...</h3>
+
+          <div class="quiz-options-list" id="quiz-options-container">
+            <!-- Pilihan jawaban diisi oleh JS -->
+          </div>
+
+          <div id="quiz-feedback-box" class="quiz-explanation-box" style="display: none;">
+            <!-- Penjelasan medis tampil setelah memilih opsi -->
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
+            <button type="button" class="btn-outline-white" style="color: var(--text-main); border-color: var(--border-color);" id="btn-quiz-prev" onclick="prevQuizQuestion()">← Sebelumnya</button>
+            <button type="button" class="btn-primary" style="background: var(--primary); color: white;" id="btn-quiz-next" onclick="nextQuizQuestion()">Berikutnya →</button>
+          </div>
+        </div>
+
+        <!-- HASIL AKHIR KUIS -->
+        <div id="quiz-result-view" class="result-card" style="display: none; max-width: 800px; margin: 2rem auto 0;">
+          <div id="quiz-result-badge" class="result-badge badge-high">Sangat Paham</div>
+          <h3 style="font-size: 1.5rem; font-weight: 800;">Hasil Kuis Pemahaman Stroke</h3>
+          <p id="quiz-result-score-text" style="font-size: 1.2rem; margin: 1rem 0; font-weight: 700; color: var(--primary);">Skor Anda: 90 / 100</p>
+          <p id="quiz-result-explanation" style="color: var(--text-muted); max-width: 600px; margin: 0 auto 1.5rem;">
+            Pemahaman Anda mengenai gejala FAST, pencegahan, dan penanganan golden hour sangat baik!
+          </p>
+          <button type="button" class="btn-primary" style="background: var(--primary); color: white;" onclick="resetQuiz()">Ulangi Kuis ↺</button>
+        </div>
+      </div>
+
+      <!-- SUBTAB 2: SKRINING 10 FAKTOR RISIKO & PROFIL -->
+      <div id="subtab-screening" class="tab-content-panel">
+        <div class="card" style="max-width: 900px; margin: 0 auto;">
+          <div class="card-header">
+            <h3 class="card-title">Skrining Indikator Fisik & Faktor Risiko Medis</h3>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Clinical Risk Assessment</span>
+          </div>
+
+          <!-- PROFIL FISIK MEDIS -->
+          <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.5rem;">
+            <h4 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 1rem; color: var(--primary);">1. Profil & Indikator Fisik</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+              <div>
+                <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Usia (Tahun)</label>
+                <input type="number" id="screen-age" value="35" min="10" max="100" style="width: 100%; padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+              </div>
+              <div>
+                <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Jenis Kelamin</label>
+                <select id="screen-gender" style="width: 100%; padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                  <option value="pria">Pria</option>
+                  <option value="wanita">Wanita</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Tinggi Badan (cm)</label>
+                <input type="number" id="screen-height" value="165" min="100" max="220" style="width: 100%; padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);" oninput="updateBmiDisplay()" onchange="updateBmiDisplay()">
+              </div>
+              <div>
+                <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Berat Badan (kg)</label>
+                <input type="number" id="screen-weight" value="65" min="30" max="200" style="width: 100%; padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);" oninput="updateBmiDisplay()" onchange="updateBmiDisplay()">
+              </div>
+            </div>
+
+            <div style="margin-top: 1rem; display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+              <span style="font-size: 0.9rem; font-weight: 600;">Indeks Massa Tubuh (BMI):</span>
+              <span id="screen-bmi-pill" style="font-weight: 800; font-size: 1.1rem; color: var(--primary);">23.9 kg/m² (Normal)</span>
+            </div>
+          </div>
+
+          <!-- 10 PARAMETER RESMI -->
+          <div style="margin-bottom: 1.5rem;">
+            <h4 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 1rem; color: var(--primary);">2. Kuesioner 10 Parameter Faktor Risiko</h4>
+            <div id="screening-items-container">
+              <!-- Diisi oleh app.js -->
+            </div>
+          </div>
+
+          <!-- FAST CHECK AKUT -->
+          <div class="danger-alert-box" style="background: var(--accent-red-light); border: 1px solid #fecdd3; border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+            <h4 style="font-size: 1rem; font-weight: 800; color: var(--accent-red); margin-bottom: 0.5rem;">3. Skrining Gejala Akut (F.A.S.T Check)</h4>
+            <p style="font-size: 0.88rem; color: #9f1239; margin-bottom: 0.75rem;">Centang jika Anda atau kerabat merasakan gejala mendadak berikut saat ini:</p>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem;">
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" id="fast-check-f"> F - Face (Senyum mencong / satu sisi wajah miring)
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" id="fast-check-a"> A - Arms (Kelemahan atau kelumpuhan pada satu lengan)
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" id="fast-check-s"> S - Speech (Bicara pelo, tidak jelas, atau sulit bicara)
+              </label>
+            </div>
+          </div>
+
+          <div style="text-align: center; margin-top: 1.5rem;">
+            <button type="button" class="btn-primary" style="background: var(--primary); color: white; padding: 0.9rem 2.5rem; font-size: 1.05rem;" onclick="calculateScreeningScore()">
+              Hitung Analisis Risiko Stroke 🩺
+            </button>
+          </div>
+
+          <!-- HASIL SKRINING -->
+          <div id="screening-result-box" class="result-card" style="display: none; margin-top: 2rem;">
+            <div id="screening-level-badge" class="result-badge badge-low">Risiko Rendah</div>
+            <h4 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 0.5rem;" id="screening-title">Hasil Analisis Faktor Risiko</h4>
+            <div id="screening-prob-box" style="font-size: 1.15rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Estimasi Probabilitas Risiko 10 Tahun: 5.2%</div>
+            <p id="screening-summary-text" style="color: var(--text-muted); margin-bottom: 1.5rem;"></p>
+
+            <div style="text-align: left; background: var(--bg-subtle); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+              <h5 style="color: var(--accent-red); margin-bottom: 0.5rem;">⚠️ Faktor Risiko Terdeteksi:</h5>
+              <ul id="screening-factors-list" style="padding-left: 1.25rem; font-size: 0.95rem; color: var(--text-main); margin-bottom: 1rem;"></ul>
+              
+              <h5 style="color: var(--primary); margin-bottom: 0.5rem;">💡 Rekomendasi Tindakan Medis:</h5>
+              <ul id="screening-recs-list" style="padding-left: 1.25rem; font-size: 0.95rem; color: var(--text-muted);"></ul>
+            </div>
+
+            <button type="button" class="btn-primary" style="background: var(--primary); color: white;" onclick="switchView('edukasi')">Pelajari Pencegahan di Pusat Edukasi →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 3: CATATAN & GRAFIK TEKANAN DARAH -->
+      <div id="subtab-chart" class="tab-content-panel">
+        <div class="card" style="max-width: 850px; margin: 0 auto;">
+          <div class="card-header">
+            <h3 class="card-title">Catatan & Tren Tekanan Darah Harian</h3>
+            <span class="fast-pill" style="background: var(--primary-light); color: var(--primary);">Target Normal < 120/80 mmHg</span>
+          </div>
+
+          <!-- Form Input Tekanan Darah -->
+          <div style="background: var(--bg-subtle); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; align-items: end;">
+              <div>
+                <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem;">Tanggal</label>
+                <input type="date" id="input-bp-date" style="width: 100%; padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+              </div>
+              <div>
+                <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem;">Sistolik (mmHg)</label>
+                <input type="number" id="input-bp-sys" value="120" min="70" max="250" style="width: 100%; padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+              </div>
+              <div>
+                <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem;">Diastolik (mmHg)</label>
+                <input type="number" id="input-bp-dia" value="80" min="40" max="150" style="width: 100%; padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+              </div>
+              <div>
+                <button type="button" class="btn-primary" style="background: var(--primary); color: white; width: 100%;" onclick="saveBpRecord()">+ Tambah Catatan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SVG Visual Bar Chart -->
+          <h4 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 1rem;">Grafik Riwayat Tekanan Darah (Sistolik)</h4>
+          <div id="bp-chart-container" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; min-height: 200px; display: flex; align-items: flex-end; justify-content: space-around; gap: 1rem;">
+            <!-- Bar diisi oleh JS -->
+          </div>
+
+          <!-- Log Table -->
+          <h4 style="font-size: 1.05rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.75rem;">Riwayat Pemantauan</h4>
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+              <thead>
+                <tr style="border-bottom: 2px solid var(--border-color); text-align: left; color: var(--text-muted);">
+                  <th style="padding: 0.5rem;">Tanggal</th>
+                  <th style="padding: 0.5rem;">Sistolik</th>
+                  <th style="padding: 0.5rem;">Diastolik</th>
+                  <th style="padding: 0.5rem;">Kategori</th>
+                  <th style="padding: 0.5rem; text-align: right;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="bp-table-body">
+                <!-- Row data diisi oleh JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------
+         SCREEN 3: PUSAT EDUKASI
+         ---------------------------------------------------- -->
+    <section id="view-edukasi" class="screen-view">
+      <div style="margin-bottom: 1.5rem;">
+        <span class="fast-pill" style="background: var(--primary-light); color: var(--primary);">📚 Edukasi & Gamifikasi</span>
+        <h2 style="font-size: 1.8rem; font-weight: 800; margin-top: 0.5rem;">Pusat Pembelajaran & Media Siaga</h2>
+        <p style="color: var(--text-muted);">Pelajari materi stroke melalui komik bergambar, video pembelajaran dokter spesialis saraf, galeri infografis, dan portal permainan edukatif.</p>
+      </div>
+
+      <!-- HIGHLIGHT KOMIK & VIDEO -->
+      <div class="grid-2">
+        <!-- KOMIK EDUKASI -->
+        <div class="card" data-aos="fade-right" data-aos-duration="700" style="border-top: 4px solid var(--primary);">
+          <div class="card-header">
+            <h3 class="card-title"><span class="card-icon">📖</span> Komik Edukasi Bergambar</h3>
+            <span class="fast-pill" style="background: #e0f2fe; color: #0369a1;">PDF Viewer</span>
+          </div>
+          <h4 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">"Yuk, Kenalan Dengan Stroke?"</h4>
+          <p style="font-size: 0.9rem; color: var(--primary); font-weight: 600; margin-bottom: 0.75rem;">Karya: Tri Antika RKP, M.Kep., Sp.Kep.M.B</p>
+          <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+            Ilustrasi visual interaktif yang menjelaskan pembuluh darah otak, mekanisme stroke iskemik/hemoragik, pengenalan gejala FAST, dan pertolongan pertama secara ramah pembaca.
+          </p>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <button type="button" class="btn-primary" style="background: var(--primary); color: white;" onclick="openComicModal()">Baca Komik PDF 📖</button>
+            <a href="assets/pdf/Komik Edukasi Stroke (Indonesia).pdf" download class="btn-outline-white" style="color: var(--text-main); border-color: var(--border-color); text-decoration: none; display: inline-flex; align-items: center;">Unduh PDF 📥</a>
+          </div>
+        </div>
+
+        <!-- VIDEO EDUKASI -->
+        <div class="card" data-aos="fade-left" data-aos-duration="700" style="border-top: 4px solid var(--accent-red);">
+          <div class="card-header">
+            <h3 class="card-title"><span class="card-icon">🎥</span> Video Edukasi Medis</h3>
+            <span class="fast-pill" style="background: var(--accent-red-light); color: var(--accent-red);">Resmi Siaga Stroke</span>
+          </div>
+          <h4 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">Panduan Deteksi Dini & FAST</h4>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+            Penjelasan audio-visual mengenai penanganan kritis dalam 4,5 jam pertama (Golden Period), langkah menghubungi ambulans, dan posisi pemulihan pasien.
+          </p>
+          <div style="border-radius: var(--radius-md); overflow: hidden; background: #000; margin-bottom: 1rem;">
+            <video controls style="width: 100%; max-height: 220px; display: block;" poster="assets/infografis/1.jpeg">
+              <source src="assets/video/Video Edukasi.mp4" type="video/mp4">
+              Browser Anda tidak mendukung tag video HTML5.
+            </video>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROTOKOL DARURAT FAST & GOLDEN PERIOD (MATERI KRITIS) -->
+      <div class="card" data-aos="zoom-in" data-aos-duration="600" style="border-top: 4px solid var(--accent-red); margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+          <div>
+            <span class="fast-pill" style="background: var(--accent-red-light); color: var(--accent-red);">🚨 Protokol Kritis Golden Period</span>
+            <h3 style="font-size: 1.4rem; font-weight: 800; margin-top: 0.5rem; margin-bottom: 0.25rem;">Deteksi Gejala F.A.S.T & Aksi Tanggap Darurat (&lt; 4,5 Jam)</h3>
+            <p style="font-size: 0.92rem; color: var(--text-muted);">Mengenali tanda F.A.S.T sejak menit pertama melipatgandakan peluang kesembuhan pasien tanpa cacat permanen.</p>
+          </div>
+          <button type="button" class="btn-primary" style="background: var(--accent-red); color: white;" onclick="openEmergencyModal()">
+            <span>🚨</span> Panggil Bantuan 112
+          </button>
+        </div>
+
+        <div class="grid-4" style="margin-bottom: 1.5rem;">
+          <div style="background: var(--bg-subtle); border-top: 3px solid var(--accent-red); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            <div style="font-size: 1.5rem; font-weight: 800; color: var(--accent-red); margin-bottom: 0.35rem;">F - Face</div>
+            <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">Wajah Mencong</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">Mintalah orang tersebut tersenyum. Apakah satu sisi bibir tampak miring atau senyumnya tidak simetris?</p>
+          </div>
+
+          <div style="background: var(--bg-subtle); border-top: 3px solid #f59e0b; padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            <div style="font-size: 1.5rem; font-weight: 800; color: #f59e0b; margin-bottom: 0.35rem;">A - Arms</div>
+            <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">Kelemahan Lengan</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">Mintalah mengangkat kedua lengan ke depan. Apakah salah satu lengan lunglai atau melayang turun?</p>
+          </div>
+
+          <div style="background: var(--bg-subtle); border-top: 3px solid #3b82f6; padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            <div style="font-size: 1.5rem; font-weight: 800; color: #3b82f6; margin-bottom: 0.35rem;">S - Speech</div>
+            <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">Bicara Pelo / Cadel</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">Minta mengulang kalimat sederhana. Apakah ucapannya pelo, cadel, kumur-kumur, atau sulit berbicara?</p>
+          </div>
+
+          <div style="background: var(--bg-subtle); border-top: 3px solid #10b981; padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            <div style="font-size: 1.5rem; font-weight: 800; color: #10b981; margin-bottom: 0.35rem;">T - Time</div>
+            <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">Waktu ke RS (&lt; 4,5 Jam)</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">Catat jam persis saat gejala muncul. Segera telepon ambulans 112 atau larikan ke IGD RS berfasilitas CT Scan!</p>
+          </div>
+        </div>
+
+        <div class="danger-notice-box" style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: var(--radius-md); padding: 1rem 1.25rem; font-size: 0.88rem; color: #9f1239;">
+          <strong>🚫 Tindakan yang DILARANG:</strong> Jangan menusuk jari dengan jarum (mitos berbahaya pembuang waktu), dan jangan memberi makan/minum karena risiko fatal tersedak ke paru-paru.
+        </div>
+      </div>
+
+      <!-- PORTAL PENGHUBUNG KE GAME & KUIS BERSKOR (CEREBROTEENS) -->
+      <div class="card" data-aos="zoom-in-up" data-aos-duration="700" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(13, 148, 136, 0.08)); border: 2px solid #818cf8; margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+          <div style="flex: 1; min-width: 280px;">
+            <span class="fast-pill" style="background: #e0e7ff; color: #4338ca;">🎮 Zona Evaluasi & Game Berskor</span>
+            <h3 style="font-size: 1.4rem; font-weight: 800; color: var(--text-main); margin-top: 0.5rem; margin-bottom: 0.5rem;">
+              Uji Wawasanmu di Platform Game CerebroTeens
+            </h3>
+            <p style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 0.75rem;">
+              Seluruh kuis berhadiah skor, tantangan TTS 4 Level, Cari Kata 4 Level, Game Memori Kartu Otak, Tebak Mitos/Fakta, dan Simulasi Kasus Darurat FAST berskor kini terpusat di platform <strong>CerebroTeens</strong>.
+            </p>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+              <span class="level-badge" style="background: var(--bg-card); border: 1px solid var(--border-color); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">✏️ TTS 4 Level</span>
+              <span class="level-badge" style="background: var(--bg-card); border: 1px solid var(--border-color); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">🔍 Cari Kata 4 Level</span>
+              <span class="level-badge" style="background: var(--bg-card); border: 1px solid var(--border-color); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">📝 Kuis 20 Soal SKT</span>
+              <span class="level-badge" style="background: var(--bg-card); border: 1px solid var(--border-color); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">🧠 Memori Kartu</span>
+              <span class="level-badge" style="background: var(--bg-card); border: 1px solid var(--border-color); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">🚨 Simulasi FAST Berskor</span>
+            </div>
+          </div>
+          <div>
+            <a href="../index.html#game" class="btn-primary" style="background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; padding: 1rem 1.8rem; font-size: 1.05rem; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; font-weight: 700; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);">
+              <span>Mulai Main Game di CerebroTeens</span>
+              <span>➔</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- GALERI INFOGRAFIS -->
+      <div class="card" style="margin-top: 2rem;">
+        <div class="card-header">
+          <h3 class="card-title"><span class="card-icon">📊</span> Galeri Infografis Edukasi Stroke (8 Seri)</h3>
+          <span style="font-size: 0.85rem; color: var(--text-muted);">Klik gambar untuk memperbesar</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem;">
+          <img src="assets/infografis/1.jpeg" alt="Infografis 1" style="width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius-sm); cursor: pointer; border: 1px solid var(--border-color);" onclick="openInfografisModal('assets/infografis/1.jpeg')">
+          <img src="assets/infografis/2.jpeg" alt="Infografis 2" style="width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius-sm); cursor: pointer; border: 1px solid var(--border-color);" onclick="openInfografisModal('assets/infografis/2.jpeg')">
+          <img src="assets/infografis/3.jpeg" alt="Infografis 3" style="width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius-sm); cursor: pointer; border: 1px solid var(--border-color);" onclick="openInfografisModal('assets/infografis/3.jpeg')">
+          <img src="assets/infografis/4.jpeg" alt="Infografis 4" style="width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius-sm); cursor: pointer; border: 1px solid var(--border-color);" onclick="openInfografisModal('assets/infografis/4.jpeg')">
+          <img src="assets/infografis/5.jpeg" alt="Infografis 5" style="width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius-sm); cursor: pointer; border: 1px solid var(--border-color);" onclick="openInfografisModal('assets/infografis/5.jpeg')">
+          <img src="assets/infografis/6.jpeg" alt="Infografis 6" style="width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius-sm); cursor: pointer; border: 1px solid var(--border-color);" onclick="openInfografisModal('assets/infografis/6.jpeg')">
+          <img src="assets/infografis/7.jpeg" alt="Infografis 7" style="width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius-sm); cursor: pointer; border: 1px solid var(--border-color);" onclick="openInfografisModal('assets/infografis/7.jpeg')">
+          <img src="assets/infografis/8.jpeg" alt="Infografis 8" style="width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius-sm); cursor: pointer; border: 1px solid var(--border-color);" onclick="openInfografisModal('assets/infografis/8.jpeg')">
+        </div>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------
+         SCREEN 4: CAREGIVER HUB
+         ---------------------------------------------------- -->
+    <section id="view-caregiver" class="screen-view">
+      <!-- HEADER WITH DAILY CHECKLIST BUTTON -->
+      <div style="background: #0f766e; color: white; border-radius: var(--radius-lg); padding: 2rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+        <div>
+          <span class="hero-badge" style="background: rgba(255,255,255,0.2);">🤝 Caregiver Support Hub</span>
+          <h2 style="font-size: 1.8rem; font-weight: 800; margin-top: 0.5rem; margin-bottom: 0.5rem;">Pusat Dukungan & Pemberdayaan Caregiver</h2>
+          <p style="font-size: 0.95rem; opacity: 0.9; max-width: 650px;">
+            Sumber daya komprehensif untuk mendukung Anda dalam memberikan perawatan terbaik, sekaligus menjaga kesejahteraan fisik, mental, dan spiritual Anda sendiri.
+          </p>
+        </div>
+        <button type="button" class="btn-primary" onclick="openChecklistModal()">
+          <span>📋</span> Buka Checklist Harian
+        </button>
+      </div>
+
+      <!-- 5 PANDUAN UTAMA PERAWATAN KLINIS -->
+      <div style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 style="font-size: 1.25rem; font-weight: 800;">5 Modul Utama Panduan Perawatan Klinis</h3>
+          <span class="fast-pill" style="background: var(--primary-light); color: var(--primary);">Standar Medis</span>
+        </div>
+        <div class="grid-3" id="guide-modules-container">
+          <!-- Diisi otomatis oleh app.js dari SIAGA_DATA.guideModules -->
+        </div>
+      </div>
+
+      <!-- KESEJAHTERAAN CAREGIVER: ASESMEN BEBAN (ZBI 21 SOAL) & JURNAL SPIRITUAL -->
+      <div class="grid-2">
+        <!-- ZBI (ZARIT BURDEN INTERVIEW - 21 SOAL) -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><span class="card-icon">📊</span> Asesmen Beban Pengasuh (ZBI)</h3>
+            <span class="fast-pill" style="background: var(--accent-red-light); color: var(--accent-red);">21 Soal Resmi</span>
+          </div>
+          <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 1rem;">
+            Ukur secara presisi tingkat tekanan emosional, kelelahan fisik, dan potensi burnout selama merawat kerabat penderita stroke.
+          </p>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <button type="button" class="btn-primary" style="background: var(--primary); color: white;" onclick="openZbiModal()">
+              Mulai Kuesioner ZBI →
+            </button>
+            <a href="assets/pdf/Zarit Burden Interview (ZBI).pdf" target="_blank" class="btn-outline-white" style="color: var(--text-main); border-color: var(--border-color); text-decoration: none; display: inline-flex; align-items: center;">
+              Unduh Lembar PDF 📥
+            </a>
+          </div>
+        </div>
+
+        <!-- RELAKSASI SPIRITUAL & BEREAVEMENT LIFE REVIEW -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><span class="card-icon">🤲</span> Kesejahteraan Spiritual & Meditasi</h3>
+            <span class="fast-pill" style="background: #e0f2fe; color: #0369a1;">Ketenangan Jiwa</span>
+          </div>
+          <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+            Dengarkan instrumen relaksasi batin dan catat refleksi rasa syukur dalam 4 domain spiritual (Personal, Komunal, Lingkungan, Transendental).
+          </p>
+          <div style="background: var(--bg-subtle); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin-bottom: 1rem;">
+            <audio controls style="width: 100%;">
+              <source src="assets/audio/Envici November - Original Instrument.mp3" type="audio/mp3">
+              Browser tidak mendukung audio.
+            </audio>
+          </div>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <button type="button" class="btn-outline-white" style="color: var(--text-main); border-color: var(--border-color); flex: 1;" onclick="openSpiritualJournalModal()">
+              Buka Jurnal Spiritual ✍️
+            </button>
+            <button type="button" class="btn-outline-white" style="color: var(--text-main); border-color: var(--border-color); flex: 1;" onclick="openBereavementPdfModal()">
+              Buku Spiritual PDF 📖
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================
+       MODAL 1: PANGGILAN DARURAT 112 & FAST
+       ======================================================== -->
+  <div id="modal-emergency" class="modal-backdrop">
+    <div class="modal-dialog">
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-emergency')">✕</button>
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <span style="font-size: 3.5rem;">🚨</span>
+        <h3 style="font-size: 1.6rem; font-weight: 800; color: var(--accent-red); margin-top: 0.5rem;">Panggilan Darurat Medis 112</h3>
+        <p style="color: var(--text-muted);">Setiap Menit Sangat Menentukan Keselamatan Sel Otak!</p>
+      </div>
+
+      <div class="danger-alert-box" style="background: var(--accent-red-light); border-left: 4px solid var(--accent-red); padding: 1.25rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem;">
+        <h4 style="color: var(--accent-red); font-size: 1rem; margin-bottom: 0.35rem;">⚠️ Tindakan Wajib Saat Serangan Akut:</h4>
+        <ul style="padding-left: 1.25rem; font-size: 0.9rem; color: #9f1239; line-height: 1.6;">
+          <li>Segera hubungi <strong>Panggilan Darurat 112</strong> atau bawa ke IGD RS terdekat dengan fasilitas Stroke Unit (Golden Period < 4,5 jam).</li>
+          <li>Baringkan pasien dalam posisi miring ke samping (posisi pemulihan) jika kesadaran menurun untuk menjaga jalan napas bebas.</li>
+          <li><strong>DILARANG</strong> memberi makan, minum air, atau obat oral apapun lewat mulut karena risiko fatal tersedak (disfagia akut).</li>
+          <li><strong>DILARANG</strong> menusuk jarum pada jari atau telinga karena membuang waktu emas kritis.</li>
+          <li>Catat jam persis saat gejala stroke pertama kali disadari.</li>
+        </ul>
+      </div>
+
+      <div style="display: flex; gap: 1rem; justify-content: center;">
+        <a href="tel:112" class="btn-emergency" style="padding: 0.85rem 2rem; font-size: 1.1rem; text-decoration: none;">
+          📞 Telepon 112 Sekarang
+        </a>
+        <button type="button" class="btn-outline-white" style="color: var(--text-main); border-color: var(--border-color);" onclick="closeModal('modal-emergency')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 2: CHECKLIST HARIAN CAREGIVER
+       ======================================================== -->
+  <div id="modal-checklist" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 600px;">
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-checklist')">✕</button>
+      <h3 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 0.5rem;">📋 Checklist Rutinitas Harian Caregiver</h3>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+        Pantau dan centang tugas perawatan harian yang telah dilaksanakan untuk memastikan kualitas pemulihan pasien tetap terjaga:
+      </p>
+
+      <div id="checklist-items-container" style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem;">
+        <!-- Diisi oleh app.js -->
+      </div>
+
+      <button type="button" class="btn-primary" style="background: var(--primary); color: white; width: 100%; justify-content: center;" onclick="closeModal('modal-checklist')">
+        Simpan Status Checklist
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 3: DETAIL MODUL PANDUAN CAREGIVER (1-5)
+       ======================================================== -->
+  <div id="modal-guide-detail" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 750px;">
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-guide-detail')">✕</button>
+      <div id="guide-detail-header" style="margin-bottom: 1.25rem;">
+        <span id="guide-detail-badge" class="fast-pill" style="background: var(--primary-light); color: var(--primary);">Modul Perawatan</span>
+        <h3 id="guide-detail-title" style="font-size: 1.4rem; font-weight: 800; margin-top: 0.4rem;">Detail Panduan</h3>
+        <p id="guide-detail-desc" style="color: var(--text-muted); font-size: 0.92rem;"></p>
+      </div>
+
+      <div id="guide-detail-sections" style="display: flex; flex-direction: column; gap: 1rem; max-height: 60vh; overflow-y: auto; padding-right: 0.5rem;">
+        <!-- Diisi oleh app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 4: KOMIK PDF VIEWER
+       ======================================================== -->
+  <div id="modal-comic" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 900px; height: 90vh; display: flex; flex-direction: column;">
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-comic')">✕</button>
+      <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem;">📖 Komik Edukasi: "Yuk, Kenalan Dengan Stroke?"</h3>
+      <div style="flex: 1; border: 1px solid var(--border-color); border-radius: var(--radius-sm); overflow: hidden; background: #525659;">
+        <iframe src="assets/pdf/Komik Edukasi Stroke (Indonesia).pdf" style="width: 100%; height: 100%; border: none;"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 5: INFOGRAFIS LIGHTBOX
+       ======================================================== -->
+  <div id="modal-infografis" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 800px; text-align: center;">
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-infografis')">✕</button>
+      <img id="infografis-preview-img" src="" alt="Infografis Preview" style="width: 100%; max-height: 80vh; object-fit: contain; border-radius: var(--radius-sm);">
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 6: GAME MEMORI KOGNITIF (MATCH 6 ICON PAIRS)
+       ======================================================== -->
+  <div id="modal-memory" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 600px; text-align: center;">
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-memory')">✕</button>
+      <h3 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 0.35rem;">🧩 Game Memori Kognitif</h3>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem;">Cari dan cocokkan pasangan kartu dengan jumlah langkah seminimal mungkin!</p>
+      
+      <div style="display: flex; justify-content: space-around; margin-bottom: 1rem; font-weight: 700; font-size: 0.95rem;">
+        <span>Langkah: <strong id="memory-moves-text" style="color: var(--primary);">0</strong></span>
+        <span>Cocok: <strong id="memory-matches-text" style="color: #15803d;">0 / 6</strong></span>
+      </div>
+
+      <div id="memory-grid-container" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-bottom: 1.5rem;">
+        <!-- 12 kartu diisi oleh app.js -->
+      </div>
+
+      <div id="memory-finish-banner" style="display: none; background: #dcfce7; color: #15803d; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-weight: 700;">
+        🎉 Hebat! Kamu berhasil mencocokkan semua ikon!
+      </div>
+
+      <button type="button" class="btn-primary" style="background: var(--primary); color: white; margin: 0 auto;" onclick="initMemoryGame()">
+        Acak & Main Lagi ↺
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 7: KUESIONER ZBI (21 PERTANYAAN RESMI MEDIS)
+       ======================================================== -->
+  <div id="modal-zbi" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 800px;">
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-zbi')">✕</button>
+      <h3 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 0.35rem;">Asesmen Tingkat Beban Pengasuh (ZBI)</h3>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+        Kuesioner resmi Zarit Burden Interview (21 butir skala klinis) untuk mengevaluasi kesehatan fisik & psikologis pengasuh:
+      </p>
+
+      <div id="zbi-questions-container" style="display: flex; flex-direction: column; gap: 1rem; max-height: 55vh; overflow-y: auto; padding-right: 0.5rem;">
+        <!-- Diisi oleh JS -->
+      </div>
+
+      <div style="text-align: center; margin-top: 1.5rem;">
+        <button type="button" class="btn-primary" style="background: var(--primary); color: white; padding: 0.8rem 2.5rem;" onclick="calculateZbiScore()">
+          Hitung Skor Beban Pengasuh 📊
+        </button>
+      </div>
+
+      <div id="zbi-result-view" style="display: none; margin-top: 1.5rem; padding: 1.25rem; border-radius: var(--radius-md); background: var(--bg-subtle); border: 1px solid var(--border-color); text-align: center;">
+        <div id="zbi-badge" class="result-badge badge-med">Beban Sedang</div>
+        <h4 id="zbi-score-text" style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem;">Skor: 18 / 84</h4>
+        <p id="zbi-desc-text" style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; max-width: 600px; margin: 0 auto;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 8: JURNAL SPIRITUAL CAREGIVER
+       ======================================================== -->
+  <div id="modal-spiritual" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 650px;">
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-spiritual')">✕</button>
+      <h3 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem;">Jurnal Refleksi Diri Spiritual</h3>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+        Menuliskan perasaan dan rasa syukur harian membantu menurunkan kecemasan dan menjaga ketahanan mental.
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+        <div>
+          <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Suasana Hati Hari Ini</label>
+          <select id="spiritual-mood-select" style="width: 100%; padding: 0.6rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <option value="🤲 Bersyukur & Ikhlas">🤲 Bersyukur & Ikhlas</option>
+            <option value="🕊️ Tenang & Damai">🕊️ Tenang & Damai</option>
+            <option value="💪 Bersemangat & Optimis">💪 Bersemangat & Optimis</option>
+            <option value="😔 Sedikit Lelah & Butuh Jeda">😔 Sedikit Lelah & Butuh Jeda</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Domain Refleksi</label>
+          <select id="spiritual-domain-select" style="width: 100%; padding: 0.6rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <option value="Personal (Kekuatan & Makna Diri)">Personal (Kekuatan & Makna Diri)</option>
+            <option value="Komunal (Dukungan Keluarga & Teman)">Komunal (Dukungan Keluarga & Teman)</option>
+            <option value="Lingkungan (Kenyamanan Tempat Tinggal)">Lingkungan (Kenyamanan Tempat Tinggal)</option>
+            <option value="Transendental (Hubungan dengan Sang Pencipta)">Transendental (Hubungan dengan Sang Pencipta)</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Catatan Rasa Syukur / Refleksi</label>
+          <textarea id="spiritual-note-input" rows="4" placeholder="Tuliskan hal yang Anda syukuri atau renungkan hari ini..." style="width: 100%; padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); font-family: inherit;"></textarea>
+        </div>
+
+        <button type="button" class="btn-primary" style="background: var(--primary); color: white; justify-content: center;" onclick="saveSpiritualJournal()">Simpan Catatan Refleksi ✍️</button>
+      </div>
+
+      <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem;">Riwayat Catatan Refleksi</h4>
+      <div id="spiritual-entries-list" style="display: flex; flex-direction: column; gap: 0.75rem; max-height: 180px; overflow-y: auto;">
+        <!-- Diisi oleh JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 9: BEREAVEMENT LIFE REVIEW PDF VIEWER
+       ======================================================== -->
+  <div id="modal-bereavement-pdf" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 900px; height: 90vh; display: flex; flex-direction: column;">
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-bereavement-pdf')">✕</button>
+      <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem;">📖 Buku Panduan: Kesejahteraan Spiritual Caregiver</h3>
+      <div style="flex: 1; border: 1px solid var(--border-color); border-radius: var(--radius-sm); overflow: hidden; background: #525659;">
+        <iframe src="assets/pdf/Bereavement Life Review - Kesejahteraan Spiritual Caregiver.pdf" style="width: 100%; height: 100%; border: none;"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 10: NOTIFIKASI
+       ======================================================== -->
+  <div id="modal-notifications" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 500px;">
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-notifications')">✕</button>
+      <h3 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 1rem;">🔔 Notifikasi Siaga Stroke</h3>
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <div style="background: var(--bg-subtle); padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+          <strong style="color: var(--primary); font-size: 0.9rem;">Jadwal Skrining Mingguan</strong>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Jangan lupa lakukan pemeriksaan tekanan darah pagi hari ini dan catat hasilnya.</p>
+        </div>
+        <div style="background: var(--bg-subtle); padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+          <strong style="color: var(--accent-red); font-size: 0.9rem;">Peringatan Waktu Emas (Golden Hour)</strong>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Kenali tanda FAST: Face, Arms, Speech, Time. Kecepatan tindakan adalah kunci kesembuhan!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 11: SIGN IN / AKUN PENGGUNA
+       ======================================================== -->
+  <div id="modal-auth" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 450px;">
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-auth')">✕</button>
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">👤</div>
+        <h3 id="auth-title" style="font-size: 1.35rem; font-weight: 800;">Profil Pengguna Siaga Stroke</h3>
+        <p id="auth-subtitle" style="font-size: 0.88rem; color: var(--text-muted);">Data pemantauan Anda tersimpan otomatis di perangkat lokal.</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div>
+          <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Nama Lengkap / Panggilan</label>
+          <input type="text" id="auth-input-name" placeholder="Contoh: Budi Santoso" style="width: 100%; padding: 0.6rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+        </div>
+        <div>
+          <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Peran Anda</label>
+          <select id="auth-input-role" style="width: 100%; padding: 0.6rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <option value="Caregiver">Pendamping Pasien (Caregiver)</option>
+            <option value="Pasien">Pasien Pasca-Stroke</option>
+            <option value="Umum">Masyarakat Umum / Preventif</option>
+          </select>
+        </div>
+        <button type="button" class="btn-primary" style="background: var(--primary); color: white; justify-content: center; width: 100%;" onclick="saveUserProfile()">
+          Simpan Profil Pengguna
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast"></div>
+
+  <!-- AESTHETIC CUSTOM ALERT & CONFIRM MODAL -->
+  <div id="custom-alert-modal" class="custom-modal-overlay" style="display: none;">
+    <div class="custom-modal-card">
+      <div class="custom-modal-icon-wrapper" id="custom-alert-icon">✨</div>
+      <h3 class="custom-modal-title" id="custom-alert-title">Pemberitahuan</h3>
+      <p class="custom-modal-message" id="custom-alert-message">Pesan notifikasi di sini.</p>
+      <div class="custom-modal-actions">
+        <button type="button" class="custom-btn custom-btn-cancel" id="custom-alert-cancel-btn" style="display: none;" onclick="closeCustomAlert(false)">Batal</button>
+        <button type="button" class="custom-btn custom-btn-confirm" id="custom-alert-confirm-btn" onclick="closeCustomAlert(true)">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="app-footer">
+    <p><strong>Siaga Stroke</strong> — Platform Presisi Klinis, Skrining Risiko Mandiri & Caregiver Support.</p>
+    <p style="font-size: 0.8rem; margin-top: 0.35rem;">Materi dan instrumen klinis telah disinkronisasikan 100% dari riset dan aplikasi resmi Siaga Stroke.</p>
+  </footer>
+
+  <!-- AOS (Animate On Scroll) Library -->
+  <script src="assets/aos/aos.js"></script>
+  <!-- Scripts -->
+  <script src="data.js?v=2.2"></script>
+  <script src="app.js?v=2.2"></script>
+</body>
+</html>

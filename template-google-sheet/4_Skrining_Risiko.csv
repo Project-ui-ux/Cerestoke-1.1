@@ -1,0 +1,4 @@
+Timestamp,Nama,Usia,Jenis_Kelamin,BMI,Tingkat_Risiko,Probabilitas_10_Tahun,Faktor_Risiko_Terdeteksi,Rekomendasi_Medis
+2026-11-13 09:25:00,Budi Santoso,16,Laki-laki,21.5 kg/m² (Normal),Risiko Rendah,4.8%,Kurang gerak rutin; Kebiasaan begadang,Perbanyak aktivitas aerobik minimal 30 menit per hari dan hindari begadang
+2026-11-13 09:35:00,Pak Joko,58,Laki-laki,27.8 kg/m² (Kelebihan),Risiko Tinggi,28.4%,Hipertensi sistolik; Merokok aktif; Riwayat keluarga,Konsultasikan segera ke dokter spesialis saraf atau penyakit dalam
+
